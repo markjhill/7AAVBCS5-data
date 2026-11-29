@@ -1,14 +1,14 @@
 # London theatre reviews
 
-`w10_theatre_reviews.csv` contains 240 reviews. Each of the 120 pairs has one
-journalism review and one digital-criticism review of the same play title at the
-same matched venue in the same year. A pair can include different runs of a
-play. `pair_id` identifies the two rows. Each row is one review.
+`w10_theatre_reviews.csv.gz` contains 3,660 reviews. Each of the 1,830 pairs has
+one journalism review and one review from a theatre blog or website of the same
+play title at the same matched venue in the same year. A pair can include
+different runs of a play. `pair_id` identifies the two rows. Each row is one review.
 
-The sample covers 2017–19. It includes reviews with at least 100
+The sample covers 2010–20. It includes reviews with at least 100
 whitespace-separated words and excludes exact duplicate review texts. One
-review per source type was selected for each eligible play–venue–year group.
-The teaching file is a reproducible random sample of 120 eligible groups. The
+review per source type was selected with a fixed seed for each eligible
+play–venue–year group. The teaching file includes all eligible groups. The
 review wording is unchanged. Title, venue, year, source, date and reviewer
 travel with each row, where supplied.
 

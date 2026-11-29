@@ -13,13 +13,22 @@
 # ---
 
 # %% [markdown]
-# # Week 10 — Topics in London theatre reviews
+# # Week 10 - Topics in London theatre reviews
 #
-# **When journalists and bloggers review the same play at the same venue in the same year, what do they write about in similar ways? Where do their reviews differ?**
+# **What patterns do you find in these reviews, and how does changing one modelling choice affect your interpretation?**
 #
-# Run the two setup cells. Work through Parts 1–5 in order and keep your notes from the first fit before changing the stop list. The supplied CSV has one review per row. Keep its data folder with this notebook. In Colab the file locator tries the module data repository if the file is missing.
+# Run the two setup cells. Work through Parts 1–5 in order. A few reminders from the lecture:
+#
+# - be prepared to iterate over the modelling process
+# - keep notes from each fit before making changes (e.g., adding to the stop list)
+#
+# The supplied CSV has one review per row. The helper function below tries to load it off the internet, but if you have any issues loading it, ask for help!
+#
+# Open `w10_lecture_live_coding.ipynb` alongside this one. Copy the code from the named stops into the cells below and adapt it to the reviews. Run the supplied code in Part 1 first. The name `articles` is already set for the lecture code.
 
 # %%
+# Loading/installing packages
+
 from importlib.metadata import PackageNotFoundError, version
 import subprocess
 import sys
@@ -35,10 +44,12 @@ if not gensim_ready:
     subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "gensim>=4.4.0"])
 
 # %%
+# Pulling data from GitHub
+
 from pathlib import Path
 from urllib.request import urlretrieve
 
-DATA_PATHS = {"w10_theatre_reviews.csv": "worksheets/week-10/data/w10_theatre_reviews.csv"}
+DATA_PATHS = {"w10_theatre_reviews.csv.gz": "worksheets/week-10/data/w10_theatre_reviews.csv.gz"}
 DATA_REPO = "https://raw.githubusercontent.com/markjhill/7AAVBCS5-data/main/"
 
 
@@ -71,6 +82,8 @@ def teaching_file(name):
     return target
 
 
+# Creating a user defined FREX function
+
 def frex_scores(probabilities, exclusivity_weight=0.5):
     # Rank words so one scores well only if it is BOTH frequent in a topic AND
     # exclusive to it. `probabilities` is a get_topics() table in a DataFrame.
@@ -84,6 +97,8 @@ def frex_scores(probabilities, exclusivity_weight=0.5):
     return 1 / ((1 - exclusivity_weight) / frequency_rank
                 + exclusivity_weight / exclusivity_rank)
 
+
+# Creating a user defined exclusivity function
 
 def model_exclusivity(model, topn=10):
     # One score per model: on average, how exclusive are each topic's top words?
@@ -104,26 +119,36 @@ def model_exclusivity(model, topn=10):
 # %% [markdown]
 # ## Part 1. Read a matched pair
 #
-# The CSV contains **240 reviews** from 2017–19. For each play–venue–year combination, we have one journalism review and one digital-criticism review. The two rows share a `pair_id`. That gives us fairly comparable subjects, though a play, venue and year may include more than one run.
+# The CSV contains **3,660 reviews** from 2010–20. For each play–venue–year combination, we have one journalism review and one review from a theatre blog or website. The two rows share a `pair_id`. That gives us fairly comparable subjects, though a play, venue and year may include more than one run.
 #
-# Run the cells. In pair 17, both critics review *Bat Out of Hell*. Identify one detail they both discuss and one difference in the way they write about it. Change the pair number if you want to see another example.
+# Run the cells. In pair 186, both critics review *Bat Out of Hell*.
+#
+# **Try to identify at least one detail they both discuss and one difference in the way they write about it.** Think about the implications these differences may or may _not_ have for topic modeling.
+#
+# Change the pair number if you want to see another example.
 
 # %%
+# Load pandas and the data
+
 import pandas as pd
 
-reviews = pd.read_csv(teaching_file("w10_theatre_reviews.csv"))
+reviews = pd.read_csv(teaching_file("w10_theatre_reviews.csv.gz"))
+articles = reviews  # The lecture code uses this name for its documents.
 print(reviews.shape)
 print(reviews["category"].value_counts())
 reviews[["pair_id", "title", "source", "venue", "year"]].head()
 
 # %%
-pair_to_read = 17
+pair_to_read = 186
 pair = reviews.loc[reviews["pair_id"].eq(pair_to_read)]
 
 for review in pair.itertuples(index=False):
     print(review.title, "·", review.source, "·", review.venue, "·", review.year)
-    print(review.text[:650])
+    print(review.text[:650]) # you can make this number whatever you want - 650 just truncates it slightly
     print()
+
+article_row = pair.index[0]
+article = articles.iloc[article_row]
 
 # %% [markdown]
 # **Your notes**
@@ -131,156 +156,119 @@ for review in pair.itertuples(index=False):
 # %% [markdown]
 # ## Part 2. Decide what the model sees
 #
-# Tokenise the reviews and count the words as we did in the lecture. Look at the most frequent terms. Pick one common word and use the keyword-in-context cell to see how critics use it. Would it help distinguish topics in this corpus?
-#
-# Use the supplied starting stop list for the first fit. It removes some ordinal fragments and common terms in theatre criticism. Name one useful distinction we could lose by removing one of those words.
-#
-# Build the dictionary and document–term matrix. Check the number of documents, terms and empty rows. In the small table, explain what one zero and one non-zero entry mean.
+# Gensim's built-in list contains common English words. Run this cell to see exactly which words it removes. The extra stop list you build later is separate.
 
 # %%
-from collections import Counter
-from gensim.parsing.preprocessing import remove_short_tokens, remove_stopword_tokens
-from gensim.utils import tokenize
+from gensim.parsing.preprocessing import STOPWORDS
 
-texts = []
-raw_frequencies = Counter()
-for text in reviews["text"]:
-    words = list(tokenize(text, lowercase=True))
-    words = remove_short_tokens(words, minsize=2)
-    words = remove_stopword_tokens(words)
-    texts.append(words)
-    raw_frequencies.update(words)
+print(sorted(STOPWORDS))
 
-pd.DataFrame(raw_frequencies.most_common(15), columns=["word", "count"])
+# %% [markdown]
+# **Tokenise and count.** Copy stops 03 and 04. Use the most frequent words to choose one candidate for an extra stop word.
 
 # %%
-import re
+# Bring over stops 03 and 04 and run them on the reviews.
 
-keyword = "production"
-original_text = " ".join(reviews["text"])
-snippets = re.findall(r".{0,40}\b" + re.escape(keyword) + r"\b.{0,40}",
-                      original_text, flags=re.IGNORECASE)
-for snippet in snippets[:8]:
-    print(snippet)
+# %% [markdown]
+# **Read the word in context.** Adapt stop 05 to your candidate. Write down reasons to keep it and to remove it. What distinction might the model lose without it?
 
 # %%
-extra_stopwords = {"th", "st", "nd", "play", "production", "theatre", "like", "stage"}
-
-model_texts = []
-for words in texts:
-    kept = remove_stopword_tokens(words, stopwords=extra_stopwords)
-    model_texts.append(kept)
-
-# %%
-from gensim.corpora import Dictionary
-from gensim.matutils import corpus2dense
-
-vocabulary = Dictionary(model_texts)
-vocabulary.filter_extremes(no_below=5, no_above=0.8, keep_n=3500)
-
-corpus = []
-for words in model_texts:
-    corpus.append(vocabulary.doc2bow(words))
-
-dtm = pd.DataFrame(
-    corpus2dense(corpus, num_terms=len(vocabulary)).T.astype(int),
-    index=reviews["title"],
-    columns=[vocabulary[i] for i in range(len(vocabulary))],
-)
-print(dtm.shape, "= documents and terms")
-print("Documents with no retained terms:", corpus.count([]))
-dtm.iloc[:4, :6]
+# Bring over stop 05 and set keyword to the word you want to check.
 
 # %% [markdown]
 # **Your notes**
 
 # %% [markdown]
-# ## Part 3. Fit one model and find a topic to investigate
-#
-# Start with four topics. Keep the seed and number of passes fixed. Fit **one model on both review types**, then compare the two word lists for each topic.
-#
-# Use Topic 0 as a starting example. Write a provisional label from two or three words. Rank the reviews by Topic 0 share, then check at least two high-share reviews. Change the rank and look for the word you chose in the original prose. Does the wording support your label?
+# **Set a baseline.** Copy stop 06. Start with an empty extra stop list, so you have a fit to compare with your own decision later. If you copy the before/after display, delete those display lines or change the words it shows.
 
 # %%
-from gensim.models import LdaModel
+# Bring over stop 06 and start with extra_stopwords = set().
 
-k = 4
-lda = LdaModel(corpus=corpus, id2word=vocabulary, num_topics=k,
-               passes=10, random_state=42)
-
-# %%
-words = [lda.id2word[i] for i in range(len(lda.id2word))]
-beta = pd.DataFrame(lda.get_topics(), columns=words)
-frex = frex_scores(beta)
-
-number_of_words = 6
-word_table = {}
-for topic_id in range(k):
-    word_table[(f"Topic {topic_id}", "probable")] = beta.loc[topic_id].nlargest(number_of_words).index
-    word_table[(f"Topic {topic_id}", "FREX")] = frex.loc[topic_id].nlargest(number_of_words).index
-pd.DataFrame(word_table)
+# %% [markdown]
+# **Build the counts.** Copy stops 08 and 09. Use their vocabulary settings for the baseline and show a small part of the document–term matrix. How many documents have no retained terms? What does one cell in your table mean?
 
 # %%
-rows = []
-for counts in corpus:
-    mixture = lda.get_document_topics(counts, minimum_probability=0)
-    rows.append(dict(mixture))
-
-shares = pd.DataFrame(rows, dtype="float64").add_prefix("Topic ")
-results = reviews.join(shares)
-
-# %%
-chosen_topic = "Topic 0"
-ranked_reviews = results.sort_values(chosen_topic, ascending=False)
-exemplars = ranked_reviews[["pair_id", "title", "source", "category"]].head(5).copy()
-exemplars["Topic share (%)"] = ranked_reviews[chosen_topic].head(5).mul(100)
-exemplars.round(1)
-
-# %%
-rank = 0
-example = ranked_reviews.iloc[rank]
-print(example["title"], "·", example["source"])
-print(example["text"][:450])
-
-keyword = "photo"
-snippets = re.findall(r".{0,50}\b" + re.escape(keyword) + r"\b.{0,60}",
-                      example["text"], flags=re.IGNORECASE)
-for snippet in snippets[:4]:
-    print(snippet)
+# Bring over stops 08 and 09. Show a small slice of dtm.
 
 # %% [markdown]
 # **Your notes**
 
 # %% [markdown]
-# ## Part 4. Compare the topic across reviews
+# ## Part 3. Fit and interpret one model
 #
-# Read across each row of the category table to see the average mixture. How large is the Topic 0 difference?
-#
-# Now inspect the matched pairs for the three highest-share reviews. The second table gives **shares from 0 to 1** for each review. Find a pair where both reviews have a high Topic 0 share and a pair where the reviews differ sharply. Read those pairs before deciding whether the caption wording explains the whole topic.
-#
-# Record a cautious claim about this sample before changing the model.
+# Start with four topics. Fit **one model on both review types**, so their topic shares are comparable.
+
+# %% [markdown]
+# **Fit LDA.** Copy stop 10 and keep its seed and number of passes.
 
 # %%
-groups = results.groupby("category")
-comparison = groups[shares.columns].mean().mul(100).round(1)
-comparison.assign(Documents=groups.size())
+# Bring over stop 10 and set k to 4.
+
+# %% [markdown]
+# **Read the word lists.** Copy stop 11. Pick a topic you could use to compare the reviews. Find two words that help distinguish it and propose a label.
 
 # %%
-pair_ids_to_check = [17, 41, 45]
-results.loc[results["pair_id"].isin(pair_ids_to_check),
-            ["pair_id", "title", "source"] + list(shares.columns)].round(3)
+# Bring over stop 11 and compare the probable and FREX word lists.
+
+# %% [markdown]
+# **Find and read examples.** Use a separate cell for each step.
+#
+# 1. Copy step 13 to calculate a topic mixture for every review and plot the distributions.
+# 2. Copy step 14 and set `chosen_topic` to the topic you want to check. Keep the name `ranked_articles`. Run the supplied cell immediately below it to see the rank, source and pair ID for those same reviews.
+# 3. Copy step 15 to read the highest-ranked review. Use the number from the `rank` column of the supplied table. Set `rank = 0` for the first review and `rank = 1` for the second. Compare their openings and topic shares.
+# 4. If you need more context, copy the keyword search from Part 2. Search `article_to_read["text"]` to look for a word in the full text of the review you selected. What do the passages suggest about your label?
+
+# %%
+# Step 13. Calculate and plot topic shares.
+
+# %%
+# Step 14. Choose a topic and rank the reviews.
+
+# %%
+# Show workshop metadata for the same reviews ranked in Step 14.
+details = ranked_articles[["pair_id", "title", "source", "category"]].head(5).copy()
+details["Topic share (%)"] = ranked_articles[chosen_topic].head(5).mul(100)
+details = details.reset_index(drop=True)
+details["rank"] = details.index
+details[["rank", "pair_id", "title", "source", "category", "Topic share (%)"]].round(2)
+
+# %%
+# Step 15. Read a high-share review and its topic mixture.
+
+# %%
+# Optional. Look up a word in the full review.
 
 # %% [markdown]
 # **Your notes**
 
 # %% [markdown]
-# ## Part 5. Change one thing and check your interpretation
+# ## Part 4. Check your interpretation
 #
-# Add `"photo"` and `"credit"` to the stop list in Part 2. Run from that cell through Parts 3 and 4 again. Keep four topics, the same documents and the same fit settings.
+# In Part 3, you made a provisional interpretation of what your topic might represent. Now read another review and check whether it supports that interpretation or gives you a reason to change it.
+
+# %% [markdown]
+# **Compare topic shares.** Use stop 16 to get both groups' mean shares. Does the comparison help you understand your chosen topic? You may find similar shares in both groups.
+
+# %%
+# Bring over stop 16 and compare the two review types.
+
+# %% [markdown]
+# **Look for a case that tests your label.** Use a `pair_id` from the reviews you have read and adapt the selection from Part 1. Compare the two reviews' shares for your topic and read a passage from each. Does the second review support your interpretation or give you a reason to revise it?
+
+# %%
+# Use the filter from Part 1 on results and choose the columns you want to compare.
+
+# %% [markdown]
+# **Your notes**
+
+# %% [markdown]
+# ## Part 5. Change one choice and check the finding
 #
-# Compare the new word lists and high-share reviews with your notes. Match topics by their words and examples, since a topic number can refer to a different group after a refit. Removing two words may leave names and descriptions from their captions.
+# Choose one thing to change. You could revise the extra stop list using what you found in context, change a vocabulary threshold, or try a different `k`. Explain why you chose it and what you expect to see. Keep the other settings fixed.
 #
-# **Write your finding.** Give one number, one detail from a review, and one limitation. Explain what changed after the refit and what that changes about your first claim.
+# Make the change in Part 2 or Part 3 and rerun from that cell through Part 4. Match topics across fits using words and reviews. A topic may get a different number, split, or become difficult to find.
+#
+# **Write your finding.** Explain an interpretation you can support with the topic words and a passage. Say what you changed, what happened after you refitted, and whether you kept or revised your interpretation. Use a topic share or a group comparison where it helps support your point.
 
 # %% [markdown]
 # **Your notes**
@@ -288,15 +276,7 @@ results.loc[results["pair_id"].isin(pair_ids_to_check),
 # %% [markdown]
 # ## If you finish early
 #
-# Keep the revised vocabulary and try five topics. Is there a topic with a clearer subject or register that you can support from two reviews? Check the top words and the reviews before deciding. Run the diagnostics cell once for each fit if you want to compare its coherence and exclusivity.
-
-# %%
-from gensim.models import CoherenceModel
-
-diagnostic = CoherenceModel(model=lda, texts=model_texts, dictionary=vocabulary,
-                           coherence="c_v", topn=10, processes=1)
-print("Coherence:", round(diagnostic.get_coherence(), 3))
-print("Exclusivity:", round(model_exclusivity(lda), 3))
+# Try a change you haven't tested yet. Use stops 17–19 if you want to compare diagnostic scores and word lists across different numbers of topics. Decide whether the additional detail helps your interpretation.
 
 # %% [markdown]
 # ## Source
