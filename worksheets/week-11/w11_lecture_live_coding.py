@@ -117,8 +117,8 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11,
 # | 11 | Calculate four scores on the same graph |
 # | 12 | Calculate centrality for the station graph |
 # | 13 | Inspect stations whose rankings differ |
-# | 14 | Draw the same connections two ways (optional) |
-# | 15 | Read the station labels behind the drawing (optional) |
+# | 14 | Draw the same connections two ways |
+# | 15 | Read the station labels behind the drawing |
 
 # %% [markdown]
 # ## 01. Give the locations a coordinate system
@@ -450,7 +450,7 @@ chosen_stations = leaders.drop_duplicates()
 ranks.loc[chosen_stations].astype(int)
 
 # %% [markdown]
-# ## 14. Draw the same connections two ways (optional)
+# ## 14. Draw the same connections two ways
 #
 # Display the strongest 15 directed flows with available endpoint coordinates. Scores still come from the full graph.
 
@@ -475,7 +475,7 @@ plt.tight_layout()
 plt.show()
 
 # %% [markdown]
-# ## 15. Read the station labels behind the drawing (optional)
+# ## 15. Read the station labels behind the drawing
 #
 # Check the records behind a displayed node or arrow before interpreting its position.
 

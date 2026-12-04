@@ -2399,74 +2399,6 @@ text-align: right;
 </div>
 </div>
 </section>
-<section id="near-busy-and-central-answer-different-questions" class="slide level2 smaller question-table">
-<h2>Near, busy and central answer different questions</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Question about London</th>
-<th>Evidence we used</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Which recorded theatres have a docking station within 500 m?</td>
-<td>Nearest-station distances and a map.</td>
-</tr>
-<tr class="even">
-<td>Which stations handle the most arrivals and departures?</td>
-<td>Incoming and outgoing hire totals: strength.</td>
-</tr>
-<tr class="odd">
-<td>Do the busiest stations receive hires from the widest range of origins?</td>
-<td>Compare incoming strength with incoming degree.</td>
-</tr>
-</tbody>
-</table>
-<p>Choosing where to add bikes would also require dock capacity and bike-availability data.</p>
-</section>
-<section id="what-limits-the-claim" class="slide level2 smaller">
-<h2>What limits the claim?</h2>
-<ul>
-<li>The hire extract covers <strong>16 days</strong>, not annual cycling activity.</li>
-<li>Nodes are stations; hires are events, not unique riders.</li>
-<li>Missing coordinates affect maps, while missing relationships affect graph structure.</li>
-<li>The venue snapshot and hire records cover different periods.</li>
-<li>Proximity, observed movement and social relationships require different evidence.</li>
-</ul>
-</section>
-<section id="choose-the-question-before-the-measure" class="slide level2 smaller">
-<h2>Choose the question before the measure</h2>
-<ol type="1">
-<li>Define the entities and the relationship.</li>
-<li>State the spatial, temporal and source boundaries.</li>
-<li>Choose a measure that answers the question.</li>
-<li>Inspect the underlying records and a useful visualisation.</li>
-<li>Explain both the result and the evidence still needed.</li>
-</ol>
-<p><strong>Four centrality measures are four concepts, not four tests of one universal importance.</strong></p>
-</section>
-<section id="data-and-methods" class="slide level2 smaller">
-<h2>Data and methods</h2>
-<ul>
-<li>TfL, <a href="https://cycling.data.tfl.gov.uk/">Santander Cycles journey data</a>: supplied extract, 16–31 July 2025.</li>
-<li>Greater London Authority, London Cultural Infrastructure Map, 2023 release; spring/summer 2022 capture.</li>
-<li><a href="https://geopandas.org/en/stable/docs/user_guide/projections.html">GeoPandas: coordinate systems</a> and <a href="https://geopandas.org/en/stable/docs/reference/api/geopandas.sjoin_nearest.html">nearest spatial joins</a>.</li>
-<li>NetworkX: <a href="https://networkx.org/documentation/stable/reference/algorithms/centrality.html">centrality</a>, <a href="https://networkx.org/documentation/stable/reference/algorithms/component.html">components</a>, <a href="https://networkx.org/documentation/stable/reference/generated/networkx.classes.function.density.html">density</a> and <a href="https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.distance_measures.diameter.html">diameter</a>.</li>
-<li>Scott, <em>What is Social Network Analysis?</em> (2012).</li>
-<li>Hill and Nulty, <em>Contextual Analytics: Reconstructing Meaning in Computational Cultural Analysis</em>.</li>
-</ul>
-</section></section>
-<section>
-<section id="extra-network-drawings-and-further-measures" class="title-slide slide level1 center" data-background-color="#0A2D50">
-<h1>Extra: network drawings and further measures</h1>
-<p>The main lecture ends before this section.</p>
-<p>The labelled drawings provide a worksheet reference. The further network measures are optional extensions.</p>
-</section>
 <section id="draw-the-same-connections-two-ways" class="slide level2 smaller demo-slide code-table">
 <h2>Draw the same connections two ways</h2>
 <p>Display the strongest 15 directed flows with available endpoint coordinates. Scores still come from the full graph.</p>
@@ -2574,6 +2506,74 @@ text-align: right;
 </div>
 </div>
 </div>
+</section>
+<section id="near-busy-and-central-answer-different-questions" class="slide level2 smaller question-table">
+<h2>Near, busy and central answer different questions</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question about London</th>
+<th>Evidence we used</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Which recorded theatres have a docking station within 500 m?</td>
+<td>Nearest-station distances and a map.</td>
+</tr>
+<tr class="even">
+<td>Which stations handle the most arrivals and departures?</td>
+<td>Incoming and outgoing hire totals: strength.</td>
+</tr>
+<tr class="odd">
+<td>Do the busiest stations receive hires from the widest range of origins?</td>
+<td>Compare incoming strength with incoming degree.</td>
+</tr>
+</tbody>
+</table>
+<p>Choosing where to add bikes would also require dock capacity and bike-availability data.</p>
+</section>
+<section id="what-limits-the-claim" class="slide level2 smaller">
+<h2>What limits the claim?</h2>
+<ul>
+<li>The hire extract covers <strong>16 days</strong>, not annual cycling activity.</li>
+<li>Nodes are stations; hires are events, not unique riders.</li>
+<li>Missing coordinates affect maps, while missing relationships affect graph structure.</li>
+<li>The venue snapshot and hire records cover different periods.</li>
+<li>Proximity, observed movement and social relationships require different evidence.</li>
+</ul>
+</section>
+<section id="choose-the-question-before-the-measure" class="slide level2 smaller">
+<h2>Choose the question before the measure</h2>
+<ol type="1">
+<li>Define the entities and the relationship.</li>
+<li>State the spatial, temporal and source boundaries.</li>
+<li>Choose a measure that answers the question.</li>
+<li>Inspect the underlying records and a useful visualisation.</li>
+<li>Explain both the result and the evidence still needed.</li>
+</ol>
+<p><strong>Four centrality measures are four concepts, not four tests of one universal importance.</strong></p>
+</section>
+<section id="data-and-methods" class="slide level2 smaller">
+<h2>Data and methods</h2>
+<ul>
+<li>TfL, <a href="https://cycling.data.tfl.gov.uk/">Santander Cycles journey data</a>: supplied extract, 16–31 July 2025.</li>
+<li>Greater London Authority, London Cultural Infrastructure Map, 2023 release; spring/summer 2022 capture.</li>
+<li><a href="https://geopandas.org/en/stable/docs/user_guide/projections.html">GeoPandas: coordinate systems</a> and <a href="https://geopandas.org/en/stable/docs/reference/api/geopandas.sjoin_nearest.html">nearest spatial joins</a>.</li>
+<li>NetworkX: <a href="https://networkx.org/documentation/stable/reference/algorithms/centrality.html">centrality</a>, <a href="https://networkx.org/documentation/stable/reference/algorithms/component.html">components</a>, <a href="https://networkx.org/documentation/stable/reference/generated/networkx.classes.function.density.html">density</a> and <a href="https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.distance_measures.diameter.html">diameter</a>.</li>
+<li>Scott, <em>What is Social Network Analysis?</em> (2012).</li>
+<li>Hill and Nulty, <em>Contextual Analytics: Reconstructing Meaning in Computational Cultural Analysis</em>.</li>
+</ul>
+</section></section>
+<section>
+<section id="extra-further-network-measures" class="title-slide slide level1 center" data-background-color="#0A2D50">
+<h1>Extra: further network measures</h1>
+<p>Optional material for exploring other structural questions.</p>
+<p>The main lecture ends before this section. These measures are not additional tasks in the worksheet.</p>
 </section>
 <section id="sna-34" class="slide level2 sna-slide">
 <h2>What are whole-network properties?</h2>

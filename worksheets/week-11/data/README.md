@@ -22,7 +22,7 @@ The worksheet selects Saturday/Sunday rows first: 19, 20, 26 and 27 July 2025. I
 
 The first station overview compares spring and British National Grid layouts using the same 797 located stations and 149,289 connections. The three stations without coordinates are omitted from both drawings, while all 800 stations and 150,278 connections remain in the analytical graph.
 
-The optional labelled display selects the fifteen strongest directed flows among pairs with coordinates at both endpoints, breaking ties by station names. Its displayed degree is not the full-network degree. The map and spring layout show the same selected graph.
+The later labelled display selects the fifteen strongest directed flows among pairs with coordinates at both endpoints, breaking ties by station names. Its displayed degree is not the full-network degree. The map and spring layout show the same selected graph.
 
 ## Prepared reference tables
 

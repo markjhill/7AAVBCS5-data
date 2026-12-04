@@ -143,7 +143,7 @@ def teaching_file(name):
 # %% [markdown]
 # ## 4. Check the drawing against the full graph
 #
-# Use optional live-notebook stops **14–15** on the weekend flows. Keep the strongest fifteen directed connections with coordinates for both endpoints. Compare their geographic drawing with the spring layout.
+# Use stops **14–15** on the weekend flows. Keep the strongest fifteen directed connections with coordinates for both endpoints. Compare their geographic drawing with the spring layout.
 #
 # Explain why a node can move on the screen without any of its centrality scores changing. State which graph supplied the scores and which edges were selected for the picture.
 
